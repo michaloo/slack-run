@@ -66,6 +66,21 @@ replies are split into several messages.
 ## Examples
 
 - `examples/simple.yaml`: a DM command and a channel deploy.
+- `examples/claude.yaml`: Claude Code in headless mode (`claude -p`). Every mention continues
+  the same conversation in one project directory:
+
+  ```yaml
+  rules:
+    - name: claude
+      on: { event: mention, users: [U0123456] }
+      steps:
+        - run: claude -p --continue --permission-mode acceptEdits "{text}"
+          cwd: /home/you/project      # --continue resumes the latest conversation in this directory
+          timeout: 30m
+  ```
+
+  `-p` can't ask for approvals, so tools that aren't allowed are refused. `acceptEdits` allows
+  file edits only; add `--allowedTools "Bash(npm test)"` for specific commands.
 - `examples/casm.yaml`: casm coding agents, one per Slack thread. The first mention runs
   `casm run` and captures the agent id; follow-ups in the thread run `casm send {agent}`.
 - `examples/slack-app-manifest.yml`: the Slack app (scopes, events, Socket Mode).
