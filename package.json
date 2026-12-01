@@ -2,11 +2,17 @@
   "name": "slack-run",
   "version": "0.1.0",
   "description": "Run commands from Slack messages, configured in YAML (Socket Mode, no public URL)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/michaloo/slack-run.git"
+  },
   "type": "module",
   "bin": {
-    "slack-run": "./src/main.ts"
+    "slack-run": "./dist/main.js"
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
     "test": "node --test 'test/*.test.ts'",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
@@ -22,5 +28,9 @@
   "devDependencies": {
     "@types/node": "^26.6.5",
     "typescript": "^7.0.2"
-  }
+  },
+  "files": [
+    "dist",
+    "examples"
+  ]
 }
