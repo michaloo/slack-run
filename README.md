@@ -28,6 +28,19 @@ rules:
 `-p` can't ask for approvals, so tools that aren't allowed are refused. `acceptEdits` allows file
 edits only; add `--allowedTools "Bash(npm test)"` for specific commands.
 
+### Create the Slack app
+
+1. [api.slack.com/apps](https://api.slack.com/apps) → **Create New App** → **From a manifest**,
+   pick the workspace and paste [`examples/slack-app-manifest.yml`](examples/slack-app-manifest.yml).
+2. **Basic Information → App-Level Tokens**: generate a token with `connections:write`. This is
+   `SLACK_APP_TOKEN` (`xapp-…`).
+3. **Install App**: install it to the workspace and copy the Bot User OAuth Token. This is
+   `SLACK_BOT_TOKEN` (`xoxb-…`).
+4. Invite the bot to the channels where you'll mention it (`/invite @slack-run`). Your user id,
+   for `users:`, is under your Slack profile → ⋮ → **Copy member ID**.
+
+### Run it
+
 ```sh
 npm install
 cp examples/claude.yaml slack-run.yaml            # set your user id and cwd
