@@ -6,16 +6,38 @@ It connects with Slack **Socket Mode**, an outbound WebSocket, so it needs no pu
 
 Node 24+; TypeScript runs directly, with no build step.
 
+## Simplest AI agent via Slack
+
+Mention the bot and Claude Code answers, working in one project directory. `claude -p` runs it
+headless; `--continue` resumes the latest conversation there, so every mention continues it.
+
+```yaml
+slack:
+  appToken: ${SLACK_APP_TOKEN}
+  botToken: ${SLACK_BOT_TOKEN}
+
+rules:
+  - name: claude
+    on: { event: mention, users: [U0123456] }   # your Slack user id(s)
+    steps:
+      - run: claude -p --continue --permission-mode acceptEdits "{text}"
+        cwd: /home/you/project
+        timeout: 30m
+```
+
+`-p` can't ask for approvals, so tools that aren't allowed are refused. `acceptEdits` allows file
+edits only; add `--allowedTools "Bash(npm test)"` for specific commands.
+
 ```sh
 npm install
-cp examples/simple.yaml slack-run.yaml            # edit
+cp examples/claude.yaml slack-run.yaml            # set your user id and cwd
 export SLACK_APP_TOKEN=xapp-… SLACK_BOT_TOKEN=xoxb-…
 node src/main.ts check                            # validate the config
-node src/main.ts simulate --text "deploy staging" --user U0123456 --channel C0123456   # dry run
+node src/main.ts simulate --text "what does this repo do?" --user U0123456 --channel C0123456   # dry run
 node src/main.ts serve                            # connect to Slack
 ```
 
-## Config
+## Complete config example
 
 ```yaml
 slack:
@@ -43,6 +65,8 @@ rules:                            # the first rule that matches wins
     reactions: { start: rocket, done: white_check_mark, error: x, exit3: hourglass }
 ```
 
+## Config reference
+
 **Variables**: `{text}` (the message without the bot mention), `{user}`, `{channel}`, `{ts}`,
 `{thread}`, `{event}`, named regex groups, and values captured earlier in the same thread. They
 are also exported to commands as `SLACK_TEXT`, `SLACK_USER`, and so on.
@@ -65,22 +89,8 @@ replies are split into several messages.
 
 ## Examples
 
+- `examples/claude.yaml`: the Claude Code agent above.
 - `examples/simple.yaml`: a DM command and a channel deploy.
-- `examples/claude.yaml`: Claude Code in headless mode (`claude -p`). Every mention continues
-  the same conversation in one project directory:
-
-  ```yaml
-  rules:
-    - name: claude
-      on: { event: mention, users: [U0123456] }
-      steps:
-        - run: claude -p --continue --permission-mode acceptEdits "{text}"
-          cwd: /home/you/project      # --continue resumes the latest conversation in this directory
-          timeout: 30m
-  ```
-
-  `-p` can't ask for approvals, so tools that aren't allowed are refused. `acceptEdits` allows
-  file edits only; add `--allowedTools "Bash(npm test)"` for specific commands.
 - `examples/casm.yaml`: casm coding agents, one per Slack thread. The first mention runs
   `casm run` and captures the agent id; follow-ups in the thread run `casm send {agent}`.
 - `examples/slack-app-manifest.yml`: the Slack app (scopes, events, Socket Mode).
