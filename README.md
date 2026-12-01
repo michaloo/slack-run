@@ -97,4 +97,4 @@ replies are split into several messages.
 - `examples/slack-run.service`: a systemd user unit.
 
 A Slack app spreads Socket Mode events across all its open connections. Use a separate Slack app
-for slack-run instead of sharing one with another Socket Mode consumer (such as Paseo Hub).
+for slack-run instead of sharing one with another app or bot that also connects with Socket Mode.
